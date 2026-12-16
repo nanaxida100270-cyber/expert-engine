@@ -1,0 +1,36 @@
+name: Build AdminGuard
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'AdminGuard-source.zip'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Extract source
+        run: unzip -o AdminGuard-source.zip -d .
+
+      - name: Install SDK
+        run: pip install langbot-plugin==0.7.36
+
+      - name: Build package
+        run: lbp build
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdminGuard-lbpkg
+          path: dist/*.lbpkg
+          if-no-files-found: error
